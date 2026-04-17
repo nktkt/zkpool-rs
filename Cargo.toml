@@ -1,0 +1,78 @@
+[package]
+name = "zkpool"
+version = "0.1.0"
+edition = "2021"
+description = "Anonymous payment pool (Tornado/Zcash-style) built on ark-groth16 + Poseidon over BN254"
+license = "MIT"
+repository = "https://github.com/nktkt/zkpool-rs"
+readme = "README.md"
+keywords = ["zero-knowledge", "zk-snark", "groth16", "privacy", "bn254"]
+categories = ["cryptography"]
+
+[dependencies]
+ark-bn254 = { version = "0.4", default-features = false, features = ["curve"] }
+ark-ec = { version = "0.4", default-features = false }
+ark-ff = { version = "0.4", default-features = false }
+ark-std = { version = "0.4", default-features = false, features = ["std"] }
+ark-relations = { version = "0.4", default-features = false }
+ark-r1cs-std = { version = "0.4", default-features = false }
+ark-groth16 = { version = "0.4", default-features = false }
+ark-snark = { version = "0.4", default-features = false }
+ark-serialize = { version = "0.4", default-features = false, features = ["derive"] }
+ark-crypto-primitives = { version = "0.4", default-features = false, features = [
+    "sponge",
+    "r1cs",
+    "crh",
+] }
+
+rand = "0.8"
+rand_chacha = "0.3"
+sha2 = "0.10"
+hmac = "0.12"
+zeroize = { version = "1.7", features = ["zeroize_derive"] }
+thiserror = "1"
+hex = "0.4"
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+tempfile = "3"
+
+[[bench]]
+name = "prove"
+harness = false
+
+[[bin]]
+name = "zkpool-cli"
+path = "src/bin/cli.rs"
+
+[features]
+default = ["parallel"]
+parallel = [
+    "ark-ff/parallel",
+    "ark-ec/parallel",
+    "ark-std/parallel",
+    "ark-groth16/parallel",
+    "ark-crypto-primitives/parallel",
+    "ark-r1cs-std/parallel",
+]
+# Enables a stub for loading Circom-compatible Poseidon-BN254 constants.
+# The JSON constants file is not bundled; see `poseidon::circom_config` for
+# the expected path and format. Off by default so the deterministic Grain
+# LFSR constants remain the only code path shipped.
+circom-compat = []
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[[example]]
+name = "mixer"
+path = "examples/mixer.rs"
+
+[[example]]
+name = "shielded_transfer"
+path = "examples/shielded_transfer.rs"
